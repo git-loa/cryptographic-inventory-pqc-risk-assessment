@@ -23,7 +23,7 @@ class AssetSpecification:  # pylint: disable=too-few-public-methods
                 "a non-empty frozenset of AssetType values."
             )
 
-        if not all(isinstance(item, AssetType) for item in supported_types):
+        if not all(isinstance(asset_type, AssetType) for asset_type in supported_types):
             raise TypeError(
                 f"{cls.__name__}.SUPPORTED_ASSET_TYPES must contain "
                 "only AssetType values."
@@ -32,5 +32,8 @@ class AssetSpecification:  # pylint: disable=too-few-public-methods
     @classmethod
     def supports_asset_type(cls, asset_type: AssetType) -> bool:
         """Check whether the specification supports an asset category."""
+
+        if not isinstance(asset_type, AssetType):
+            raise TypeError("asset_type must be an AssetType.")
 
         return asset_type in cls.SUPPORTED_ASSET_TYPES

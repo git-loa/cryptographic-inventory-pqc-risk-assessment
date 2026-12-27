@@ -7,8 +7,10 @@ from typing import ClassVar
 from pqc_inventory.domain.assets._validation import (
     validate_datetime_interval,
     validate_optional_text,
-    validate_positive_integer,
     validate_required_text,
+)
+from pqc_inventory.domain.assets.specifications._validation import (
+    validate_key_characteristics,
 )
 from pqc_inventory.domain.assets.enums import AssetType
 from pqc_inventory.domain.assets.specifications.base import (
@@ -54,14 +56,11 @@ class PublicKeyInfo:
     def __post_init__(self) -> None:
         """Validate public-key metadata."""
 
-        validate_required_text(self.algorithm, "algorithm")
-
-        validate_positive_integer(
+        validate_key_characteristics(
+            self.algorithm,
             self.key_size_bits,
-            "key_size_bits",
+            self.curve,
         )
-
-        validate_optional_text(self.curve, "curve")
 
 
 # =========================================================

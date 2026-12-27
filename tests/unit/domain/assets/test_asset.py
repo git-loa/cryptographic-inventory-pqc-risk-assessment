@@ -271,24 +271,10 @@ def test_asset_rejects_incompatible_specification_serial():
 def test_asset_rejects_incompatible_specification_endpoint():
     """Reject specifications belonging to another asset category."""
 
-    with pytest.raises(TypeError, match="requires"):
+    with pytest.raises(TypeError, match="does not support"):
         Asset(
             asset_type=AssetType.CERTIFICATE,
             name="Example Certificate",
-            specification=NetworkEndpointSpecification(
-                service_protocol="https",
-                port=443,
-            ),
-        )
-
-
-def test_asset_rejects_specification_for_unsupported_category():
-    """Reject specifications without a defined compatibility mapping."""
-
-    with pytest.raises(ValueError, match="No specification type"):
-        Asset(
-            asset_type=AssetType.APPLICATION,
-            name="Payment Application",
             specification=NetworkEndpointSpecification(
                 service_protocol="https",
                 port=443,

@@ -27,6 +27,7 @@ from pqc_inventory.domain.assets.specifications import (
 from pqc_inventory.domain.assets.relationship_rules import (
     validate_relationship_compatibility,
 )
+from pqc_inventory.domain.assets import specifications as _specifications
 
 __all__ = [
     "Asset",
