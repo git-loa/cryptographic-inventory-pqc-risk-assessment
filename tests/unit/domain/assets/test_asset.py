@@ -253,7 +253,22 @@ def test_asset_allows_missing_specification():
     assert asset.specification is None
 
 
-def test_asset_rejects_incompatible_specification():
+def test_asset_rejects_incompatible_specification_serial():
+    """Reject a specification that supports another asset category."""
+
+    specification = CertificateSpecification(
+        serial_number="123456789",
+    )
+
+    with pytest.raises(TypeError, match="does not support"):
+        Asset(
+            asset_type=AssetType.NETWORK_SERVICE,
+            name="Example HTTPS Service",
+            specification=specification,
+        )
+
+
+def test_asset_rejects_incompatible_specification_endpoint():
     """Reject specifications belonging to another asset category."""
 
     with pytest.raises(TypeError, match="requires"):
@@ -500,4 +515,36 @@ def test_asset_lifecycle_update_rejects_timestamp_before_previous_update():
         asset.with_lifecycle_status(
             AssetLifecycleStatus.INACTIVE,
             updated_at=earlier_update,
+        )
+
+
+# =========================================================
+# Specification compatibility
+# =========================================================
+
+
+def test_asset_accepts_matching_specification():
+    """Accept a specification supporting the asset category."""
+
+    specification = CertificateSpecification(
+        serial_number="123456789",
+    )
+
+    asset = Asset(
+        asset_type=AssetType.CERTIFICATE,
+        name="Example Certificate",
+        specification=specification,
+    )
+
+    assert asset.specification is specification
+
+
+def test_asset_rejects_object_that_is_not_a_specification():
+    """Require an AssetSpecification instance."""
+
+    with pytest.raises(TypeError, match="AssetSpecification"):
+        Asset(
+            asset_type=AssetType.CERTIFICATE,
+            name="Example Certificate",
+            specification="invalid",
         )

@@ -3,12 +3,15 @@
 from datetime import datetime
 from uuid import UUID
 
-# ---------------------------------------------------------
+# =========================================================
 # Primitive validation
-# ---------------------------------------------------------
+# =========================================================
 
 
-def validate_required_text(value: str, field_name: str) -> None:
+def validate_required_text(
+    value: str,
+    field_name: str,
+) -> None:
     """Require a non-empty string."""
 
     if not isinstance(value, str):
@@ -34,13 +37,20 @@ def validate_positive_integer(
 ) -> None:
     """Validate an optional positive integer."""
 
-    if value is not None and (
-        isinstance(value, bool) or not isinstance(value, int) or value <= 0
-    ):
+    if value is None:
+        return
+
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{field_name} must be an integer.")
+
+    if value <= 0:
         raise ValueError(f"{field_name} must be a positive integer.")
 
 
-def validate_uuid(value: UUID, field_name: str) -> None:
+def validate_uuid(
+    value: UUID,
+    field_name: str,
+) -> None:
     """Require a UUID value."""
 
     if not isinstance(value, UUID):
@@ -63,9 +73,9 @@ def validate_aware_datetime(
         raise ValueError(f"{field_name} must be timezone-aware.")
 
 
-# ---------------------------------------------------------
+# =========================================================
 # Combined validation
-# ---------------------------------------------------------
+# =========================================================
 
 
 def validate_datetime_interval(

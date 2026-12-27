@@ -253,14 +253,36 @@ def test_public_key_info_rejects_non_string_algorithm(algorithm):
         PublicKeyInfo(algorithm=algorithm)
 
 
+# ---------------------------------------------------------
+# Public key size validation
+# ---------------------------------------------------------
+
+
 @pytest.mark.parametrize(
     "key_size",
-    [0, -1, True, "2048"],
+    [0, -1],
 )
-def test_public_key_info_rejects_invalid_key_size(key_size):
-    """Reject invalid public-key sizes."""
+def test_public_key_info_rejects_non_positive_key_size(key_size):
+    """Reject integer key sizes that are not positive."""
 
-    with pytest.raises(ValueError, match="key_size_bits"):
+    with pytest.raises(ValueError, match="positive integer"):
+        PublicKeyInfo(
+            algorithm="RSA",
+            key_size_bits=key_size,
+        )
+
+
+@pytest.mark.parametrize(
+    "key_size",
+    [True, False, "2048", 2048.0],
+)
+def test_public_key_info_rejects_invalid_key_size_type(key_size):
+    """Reject values that are not valid integer key sizes."""
+
+    if key_size is None:
+        return
+
+    with pytest.raises(TypeError, match="key_size_bits"):
         PublicKeyInfo(
             algorithm="RSA",
             key_size_bits=key_size,

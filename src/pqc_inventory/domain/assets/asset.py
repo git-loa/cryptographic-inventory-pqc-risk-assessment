@@ -16,19 +16,22 @@ from pqc_inventory.domain.assets.enums import (
     AssetType,
 )
 from pqc_inventory.domain.assets.identifiers import AssetIdentifier
-from pqc_inventory.domain.assets.specifications import (
-    AssetSpecification,
-    CertificateSpecification,
-    CryptographicKeyReferenceSpecification,
-    NetworkEndpointSpecification,
-    SoftwareComponentSpecification,
-)
+from pqc_inventory.domain.assets.specifications import AssetSpecification
+
+# =========================================================
+# Timestamp generation
+# =========================================================
 
 
 def _utc_now() -> datetime:
     """Return the current timezone-aware UTC timestamp."""
 
     return datetime.now(timezone.utc)
+
+
+# =========================================================
+# Asset lifecycle
+# =========================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,13 +56,9 @@ class AssetLifecycle:
         )
 
 
-# Maps currently supported asset specifications to their asset categories.
-_SPECIFICATION_TYPES = {
-    AssetType.NETWORK_SERVICE: NetworkEndpointSpecification,
-    AssetType.CERTIFICATE: CertificateSpecification,
-    AssetType.SOFTWARE_COMPONENT: SoftwareComponentSpecification,
-    AssetType.CRYPTOGRAPHIC_KEY_REFERENCE: CryptographicKeyReferenceSpecification,
-}
+# =========================================================
+# Asset entity
+# =========================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +82,10 @@ class Asset:
         self._validate_specification()
         self._validate_lifecycle()
 
+    # -----------------------------------------------------
+    # Identity validation
+    # -----------------------------------------------------
+
     def _validate_identity(self) -> None:
         """Validate asset identity and descriptive attributes."""
 
@@ -90,11 +93,19 @@ class Asset:
         validate_required_text(self.name, "name")
         validate_optional_text(self.description, "description")
 
+    # -----------------------------------------------------
+    # Classification validation
+    # -----------------------------------------------------
+
     def _validate_classification(self) -> None:
         """Require a recognized asset classification."""
 
         if not isinstance(self.asset_type, AssetType):
             raise TypeError("asset_type must be an AssetType.")
+
+    # -----------------------------------------------------
+    # Identifier validation
+    # -----------------------------------------------------
 
     def _validate_identifiers(self) -> None:
         """Validate external identifiers and prevent duplicates."""
@@ -110,32 +121,38 @@ class Asset:
         if len(set(self.identifiers)) != len(self.identifiers):
             raise ValueError("Asset identifiers must be unique.")
 
+    # -----------------------------------------------------
+    # Specification validation
+    # -----------------------------------------------------
+
     def _validate_specification(self) -> None:
         """Validate specification compatibility with the asset type."""
 
         if self.specification is None:
             return
 
-        expected_type = _SPECIFICATION_TYPES.get(self.asset_type)
+        if not isinstance(self.specification, AssetSpecification):
+            raise TypeError("specification must be an AssetSpecification instance.")
 
-        if expected_type is None:
-            raise ValueError(
-                f"No specification type is currently defined for "
+        if not self.specification.supports_asset_type(self.asset_type):
+            raise TypeError(
+                f"{type(self.specification).__name__} does not support "
                 f"asset type {self.asset_type.value!r}."
             )
 
-        if not isinstance(self.specification, expected_type):
-            raise TypeError(
-                f"{self.asset_type.value} requires "
-                f"{expected_type.__name__}, not "
-                f"{type(self.specification).__name__}."
-            )
+    # -----------------------------------------------------
+    # Lifecycle validation
+    # -----------------------------------------------------
 
     def _validate_lifecycle(self) -> None:
         """Validate the asset lifecycle object."""
 
         if not isinstance(self.lifecycle, AssetLifecycle):
             raise TypeError("lifecycle must be an AssetLifecycle.")
+
+    # -----------------------------------------------------
+    # Lifecycle properties
+    # -----------------------------------------------------
 
     @property
     def lifecycle_status(self) -> AssetLifecycleStatus:
@@ -154,6 +171,10 @@ class Asset:
         """Return the asset update timestamp."""
 
         return self.lifecycle.updated_at
+
+    # -----------------------------------------------------
+    # Lifecycle updates
+    # -----------------------------------------------------
 
     def with_lifecycle_status(
         self,
