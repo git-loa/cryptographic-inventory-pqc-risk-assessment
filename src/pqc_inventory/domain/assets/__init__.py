@@ -15,19 +15,9 @@ from pqc_inventory.domain.assets.identifiers import (
 from pqc_inventory.domain.assets.relationships import (
     AssetRelationship,
 )
-from pqc_inventory.domain.assets.specifications import (
-    AssetSpecification,
-    CertificateSpecification,
-    CertificateValidity,
-    CryptographicKeyReferenceSpecification,
-    NetworkEndpointSpecification,
-    PublicKeyInfo,
-    SoftwareComponentSpecification,
-)
 from pqc_inventory.domain.assets.relationship_rules import (
     validate_relationship_compatibility,
 )
-from pqc_inventory.domain.assets import specifications as _specifications
 
 __all__ = [
     "Asset",
@@ -35,14 +25,7 @@ __all__ = [
     "AssetLifecycle",
     "AssetLifecycleStatus",
     "AssetRelationship",
-    "AssetSpecification",
     "AssetType",
-    "CertificateSpecification",
-    "CertificateValidity",
-    "CryptographicKeyReferenceSpecification",
-    "NetworkEndpointSpecification",
-    "PublicKeyInfo",
     "RelationshipType",
-    "SoftwareComponentSpecification",
     "validate_relationship_compatibility",
 ]

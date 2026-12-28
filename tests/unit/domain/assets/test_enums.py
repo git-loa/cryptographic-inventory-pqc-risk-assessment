@@ -10,160 +10,89 @@ from pqc_inventory.domain.assets.enums import (
     RelationshipType,
 )
 
-# =========================================================
-# Asset type enumeration
-# =========================================================
+
+# pylint: disable=redefined-outer-name
+@pytest.mark.parametrize(
+    "enum_type",
+    [AssetType, AssetLifecycleStatus, RelationshipType],
+)
+def test_asset_domain_enum_is_string_enumeration(enum_type):
+    """Represent asset domain classifications as string enumerations."""
+
+    assert issubclass(enum_type, StrEnum)
 
 
 @pytest.mark.parametrize(
-    "asset_type",
+    ("enum_type", "expected_members"),
     [
-        AssetType.COMPUTING_SYSTEM,
-        AssetType.APPLICATION,
-        AssetType.NETWORK_SERVICE,
-        AssetType.SOFTWARE_COMPONENT,
-        AssetType.CERTIFICATE,
-        AssetType.CRYPTOGRAPHIC_KEY_REFERENCE,
-        AssetType.CRYPTOGRAPHIC_MODULE,
-        AssetType.RANDOMNESS_COMPONENT,
-        AssetType.CRYPTOGRAPHIC_SERVICE,
+        (
+            AssetType,
+            {
+                "COMPUTING_SYSTEM": "computing_system",
+                "APPLICATION": "application",
+                "NETWORK_SERVICE": "network_service",
+                "SOFTWARE_COMPONENT": "software_component",
+                "CERTIFICATE": "certificate",
+                "CRYPTOGRAPHIC_KEY_REFERENCE": "cryptographic_key_reference",
+                "CRYPTOGRAPHIC_MODULE": "cryptographic_module",
+                "RANDOMNESS_COMPONENT": "randomness_component",
+                "CRYPTOGRAPHIC_SERVICE": "cryptographic_service",
+            },
+        ),
+        (
+            AssetLifecycleStatus,
+            {
+                "UNKNOWN": "unknown",
+                "ACTIVE": "active",
+                "INACTIVE": "inactive",
+                "DECOMMISSIONED": "decommissioned",
+            },
+        ),
+        (
+            RelationshipType,
+            {
+                "HOSTS": "hosts",
+                "RUNS": "runs",
+                "EXPOSES": "exposes",
+                "PRESENTS": "presents",
+                "USES": "uses",
+                "PROVIDES": "provides",
+                "DEPENDS_ON": "depends_on",
+                "MANAGED_BY": "managed_by",
+                "CONTAINS": "contains",
+            },
+        ),
     ],
 )
-def test_asset_type_is_string_enumeration(asset_type):
-    """Represent asset classifications as string enumerations."""
+def test_asset_domain_enum_members(enum_type, expected_members):
+    """Preserve enumeration member names and their associated values."""
 
-    assert isinstance(asset_type, StrEnum)
-    assert isinstance(asset_type, str)
-
-
-def test_asset_type_values():
-    """Preserve the defined asset classification values."""
-
-    assert {member.value for member in AssetType} == {
-        "computing_system",
-        "application",
-        "network_service",
-        "software_component",
-        "certificate",
-        "cryptographic_key_reference",
-        "cryptographic_module",
-        "randomness_component",
-        "cryptographic_service",
+    actual_members = {
+        name: member.value for name, member in enum_type.__members__.items()
     }
 
-
-def test_asset_type_values_are_unique():
-    """Prevent duplicate asset classification values."""
-
-    values = [member.value for member in AssetType]
-
-    assert len(values) == len(set(values))
-
-
-# =========================================================
-# Asset lifecycle status enumeration
-# =========================================================
+    assert actual_members == expected_members
 
 
 @pytest.mark.parametrize(
-    "status",
-    [
-        AssetLifecycleStatus.UNKNOWN,
-        AssetLifecycleStatus.ACTIVE,
-        AssetLifecycleStatus.INACTIVE,
-        AssetLifecycleStatus.DECOMMISSIONED,
-    ],
+    "enum_type",
+    [AssetType, AssetLifecycleStatus, RelationshipType],
 )
-def test_asset_lifecycle_status_is_string_enumeration(status):
-    """Represent lifecycle statuses as string enumerations."""
+def test_asset_domain_enum_values_are_unique(enum_type):
+    """Prevent duplicate enumeration values and unintended aliases."""
 
-    assert isinstance(status, StrEnum)
-    assert isinstance(status, str)
-
-
-def test_asset_lifecycle_status_values():
-    """Preserve the defined lifecycle status values."""
-
-    assert {member.value for member in AssetLifecycleStatus} == {
-        "unknown",
-        "active",
-        "inactive",
-        "decommissioned",
-    }
-
-
-def test_asset_lifecycle_status_values_are_unique():
-    """Prevent duplicate lifecycle status values."""
-
-    values = [member.value for member in AssetLifecycleStatus]
-
-    assert len(values) == len(set(values))
-
-
-# =========================================================
-# Relationship type enumeration
-# =========================================================
+    assert len(enum_type.__members__) == len(enum_type)
 
 
 @pytest.mark.parametrize(
-    "relationship_type",
+    "member",
     [
-        RelationshipType.HOSTS,
-        RelationshipType.RUNS,
-        RelationshipType.EXPOSES,
-        RelationshipType.PRESENTS,
-        RelationshipType.USES,
-        RelationshipType.PROVIDES,
-        RelationshipType.DEPENDS_ON,
-        RelationshipType.MANAGED_BY,
-        RelationshipType.CONTAINS,
+        *AssetType,
+        *AssetLifecycleStatus,
+        *RelationshipType,
     ],
 )
-def test_relationship_type_is_string_enumeration(relationship_type):
-    """Represent relationship classifications as string enumerations."""
+def test_asset_domain_enum_string_representation(member):
+    """Return the underlying value when converted to a string."""
 
-    assert isinstance(relationship_type, StrEnum)
-    assert isinstance(relationship_type, str)
-
-
-def test_relationship_type_values():
-    """Preserve the defined relationship classification values."""
-
-    assert {member.value for member in RelationshipType} == {
-        "hosts",
-        "runs",
-        "exposes",
-        "presents",
-        "uses",
-        "provides",
-        "depends_on",
-        "managed_by",
-        "contains",
-    }
-
-
-def test_relationship_type_values_are_unique():
-    """Prevent duplicate relationship classification values."""
-
-    values = [member.value for member in RelationshipType]
-
-    assert len(values) == len(set(values))
-
-
-# =========================================================
-# String representation
-# =========================================================
-
-
-@pytest.mark.parametrize(
-    ("member", "expected"),
-    [
-        (AssetType.CERTIFICATE, "certificate"),
-        (AssetLifecycleStatus.ACTIVE, "active"),
-        (RelationshipType.PRESENTS, "presents"),
-    ],
-)
-def test_enum_string_representation(member, expected):
-    """Return the underlying string value when converted to a string."""
-
-    assert str(member) == expected
+    assert str(member) == member.value
