@@ -14,28 +14,25 @@ authors = [
 
 dependencies = [
     "cryptography",
-    "pyOpenSSL",
-    "requests",
     "idna>=3.10,<4",
-    "pydantic",
-    "rich",
     "jinja2",
+    "pydantic",
     "PyYAML",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "flake8",
-    "black",
-    "mypy",
-    "hypothesis",
-    "pre-commit",
-    "pylint>=4.1,<5",
 ]
 
 [project.scripts]
 pqc-assessment = "pqc_inventory.cli:main"
+
+[dependency-groups]
+dev = [
+    "black",
+    "flake8",
+    "hypothesis",
+    "mypy",
+    "pre-commit",
+    "pylint>=4.1,<5",
+    "pytest",
+]
 
 [tool.setuptools]
 package-dir = { "" = "src" }
@@ -53,10 +50,6 @@ pqc_inventory = [
 
 [tool.black]
 line-length = 88
-
-[tool.flake8]
-max-line-length = 88
-exclude = ["**pycache**", ".venv"]
 
 [tool.mypy]
 strict = true

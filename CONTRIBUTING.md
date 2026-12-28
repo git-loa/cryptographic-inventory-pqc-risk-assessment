@@ -1,65 +1,58 @@
-# Contributing Guidelines
+# Contributing
 
-Thank you for your interest in contributing to the TLS Inventory Scanner & PQC
-Risk Assessment project. This project is designed for learning, experimentation,
-and practical exploration of TLS cryptography and early post‑quantum security.
+Contributions to the Cryptographic Inventory & PQC Risk Assessment framework are welcome. The project prioritizes correctness, security, maintainability, extensibility, and reproducibility.
 
-Contributions are welcome as long as they align with the project's goals of
-clarity, correctness, and educational value.
+## Development Setup
 
----
+Fork and clone the repository, then create a focused feature branch.
 
-## How to Contribute
+Install dependencies and Git hooks:
 
-### 1. Fork the repository
-Create your own fork and work from a feature branch.
+```bash
+uv sync --locked
+uv run --locked pre-commit install
+```
 
-### 2. Keep changes small and focused
-Each pull request should address a single issue, feature, or improvement.
+## Engineering Guidelines
 
-### 3. Follow the code style
-This project uses:
-- `black` for formatting
-- `flake8` for linting
-- `mypy` for type checking
-- `pre-commit` for consistency
+- Keep changes focused, cohesive, and independently testable.
+- Respect architectural boundaries and established domain contracts.
+- Avoid unnecessary dependencies, duplication, and complexity.
+- Use clear naming, type annotations, and appropriate documentation.
+- Validate inputs explicitly and handle failures transparently.
+- Never commit credentials, private keys, or sensitive cryptographic evidence.
+- Discuss significant architectural changes before implementation.
 
-Install hooks with:
+## Testing and Quality
 
-pre-commit install
+Add or update tests for new functionality, behavioral changes, and bug fixes. Include invalid inputs and boundary conditions where appropriate.
 
-Code
+Run the complete test suite:
 
-### 4. Add tests when appropriate
-Unit tests live in `tests/`, and fuzz tests use Hypothesis.
+```bash
+uv run --locked pytest -q
+```
 
-### 5. Document new functionality
-If you add or modify pipeline stages, update:
-- relevant docstrings
-- the README
-- any templates or configuration files affected
+Run automated quality checks:
 
-### 6. Submit a pull request
-Include a short description of the change and why it improves the project.
+```bash
+uv run --locked pre-commit run --all-files
+```
 
----
+All applicable tests and quality checks should pass before submitting changes.
 
-## Contribution Scope
+## Documentation
 
-This project is not intended to be a production‑grade scanner. Contributions
-should focus on:
+Update relevant documentation when changing public interfaces, architectural decisions, configuration, assessment policies, or application behavior.
 
-- improving clarity and readability
-- adding small, testable components
-- enhancing TLS/PQC analysis logic
-- expanding reporting capabilities
-- improving developer experience
+## Pull Requests
 
-Large architectural changes or production‑level features may not be accepted.
+Provide a concise description of the change, its rationale, and how it was verified. Identify relevant limitations, compatibility implications, or security considerations.
 
----
+## Security
 
-## Code of Conduct
+Report security vulnerabilities according to [SECURITY.md](SECURITY.md). Do not disclose sensitive information in public issues or pull requests.
 
-Be respectful, constructive, and collaborative.
-This project is for learning and exploration — keep discussions positive and helpful.
+## Collaboration
+
+Maintain respectful, constructive, and professional communication.
