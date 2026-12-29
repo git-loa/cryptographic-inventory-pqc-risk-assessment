@@ -5,12 +5,13 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from pqc_inventory.domain.assets._validation import (
-    validate_aware_datetime,
-    validate_datetime_interval,
     validate_optional_text,
+    validate_required_datetime,
+    validate_required_datetime_interval,
     validate_required_text,
     validate_uuid,
 )
+
 from pqc_inventory.domain.assets.enums import (
     AssetLifecycleStatus,
     AssetType,
@@ -48,7 +49,7 @@ class AssetLifecycle:
         if not isinstance(self.status, AssetLifecycleStatus):
             raise TypeError("status must be an AssetLifecycleStatus.")
 
-        validate_datetime_interval(
+        validate_required_datetime_interval(
             self.created_at,
             self.updated_at,
             "created_at",
@@ -196,7 +197,7 @@ class Asset:
 
         timestamp = updated_at if updated_at is not None else _utc_now()
 
-        validate_aware_datetime(timestamp, "updated_at")
+        validate_required_datetime(timestamp, "updated_at")
 
         if timestamp < self.lifecycle.updated_at:
             raise ValueError(

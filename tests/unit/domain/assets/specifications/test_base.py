@@ -3,13 +3,13 @@
 import pytest
 
 from pqc_inventory.domain.assets.enums import AssetType
-from pqc_inventory.domain.assets.specifications.base import (
+from pqc_inventory.domain.assets.specifications import (
     AssetSpecification,
+    CertificateSpecification,
+    CryptographicKeyReferenceSpecification,
+    NetworkEndpointSpecification,
+    SoftwareComponentSpecification,
 )
-
-# =========================================================
-# Test specification
-# =========================================================
 
 
 # pylint: disable=too-few-public-methods
@@ -108,3 +108,32 @@ def test_rejects_invalid_asset_type_argument():
 
     with pytest.raises(TypeError, match="AssetType"):
         CertificateTestSpecification.supports_asset_type("certificate")
+
+
+# =========================================================
+# Specification instance storage
+# =========================================================
+
+
+@pytest.mark.parametrize(
+    "specification",
+    [
+        CertificateSpecification(serial_number="1234"),
+        CryptographicKeyReferenceSpecification(algorithm="ML-KEM-768"),
+        NetworkEndpointSpecification(
+            service_protocol="https",
+            port=443,
+        ),
+        SoftwareComponentSpecification(name="OpenSSL"),
+    ],
+    ids=[
+        "certificate",
+        "cryptographic-key-reference",
+        "network-endpoint",
+        "software-component",
+    ],
+)
+def test_builtin_specification_has_no_instance_dictionary(specification):
+    """Ensure built-in specifications use slotted instance storage."""
+
+    assert not hasattr(specification, "__dict__")

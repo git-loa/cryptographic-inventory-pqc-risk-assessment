@@ -3,10 +3,6 @@
 from datetime import datetime
 from uuid import UUID
 
-# =========================================================
-# Primitive validation
-# =========================================================
-
 
 def validate_required_text(
     value: str,
@@ -57,14 +53,11 @@ def validate_uuid(
         raise TypeError(f"{field_name} must be a UUID.")
 
 
-def validate_aware_datetime(
-    value: datetime | None,
+def validate_required_datetime(
+    value: datetime,
     field_name: str,
 ) -> None:
-    """Require an optional datetime to be timezone-aware."""
-
-    if value is None:
-        return
+    """Require a timezone-aware datetime."""
 
     if not isinstance(value, datetime):
         raise TypeError(f"{field_name} must be a datetime.")
@@ -73,9 +66,45 @@ def validate_aware_datetime(
         raise ValueError(f"{field_name} must be timezone-aware.")
 
 
-# =========================================================
-# Combined validation
-# =========================================================
+def validate_optional_datetime(
+    value: datetime | None,
+    field_name: str,
+) -> None:
+    """Validate an optional timezone-aware datetime."""
+
+    if value is not None:
+        validate_required_datetime(value, field_name)
+
+
+def _validate_datetime_order(
+    start: datetime,
+    end: datetime,
+    start_name: str,
+    end_name: str,
+) -> None:
+    """Require chronological ordering of validated timestamps."""
+
+    if start > end:
+        raise ValueError(f"{start_name} cannot be later than {end_name}.")
+
+
+def validate_required_datetime_interval(
+    start: datetime,
+    end: datetime,
+    start_name: str,
+    end_name: str,
+) -> None:
+    """Validate required timezone-aware datetime boundaries."""
+
+    validate_required_datetime(start, start_name)
+    validate_required_datetime(end, end_name)
+
+    _validate_datetime_order(
+        start,
+        end,
+        start_name,
+        end_name,
+    )
 
 
 def validate_datetime_interval(
@@ -86,8 +115,13 @@ def validate_datetime_interval(
 ) -> None:
     """Validate optional timezone-aware datetime boundaries."""
 
-    validate_aware_datetime(start, start_name)
-    validate_aware_datetime(end, end_name)
+    validate_optional_datetime(start, start_name)
+    validate_optional_datetime(end, end_name)
 
-    if start is not None and end is not None and start > end:
-        raise ValueError(f"{start_name} cannot be later than {end_name}.")
+    if start is not None and end is not None:
+        _validate_datetime_order(
+            start,
+            end,
+            start_name,
+            end_name,
+        )

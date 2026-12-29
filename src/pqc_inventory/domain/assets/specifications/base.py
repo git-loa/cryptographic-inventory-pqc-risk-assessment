@@ -8,6 +8,8 @@ from pqc_inventory.domain.assets.enums import AssetType
 class AssetSpecification:  # pylint: disable=too-few-public-methods
     """Define the compatibility contract for asset specifications."""
 
+    __slots__ = ()
+
     SUPPORTED_ASSET_TYPES: ClassVar[frozenset[AssetType]] = frozenset()
 
     def __init_subclass__(cls, **kwargs: object) -> None:

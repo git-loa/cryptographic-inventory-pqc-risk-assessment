@@ -94,11 +94,15 @@ def test_lifecycle_rejects_naive_timestamps(field_name):
     "field_name",
     ["created_at", "updated_at"],
 )
-def test_lifecycle_rejects_invalid_timestamp_types(field_name):
+@pytest.mark.parametrize(
+    "value",
+    [None, "2026-01-01", 123, True],
+)
+def test_lifecycle_rejects_invalid_timestamp_types(field_name, value):
     """Require datetime objects for lifecycle timestamps."""
 
-    with pytest.raises(TypeError, match="datetime"):
-        AssetLifecycle(**{field_name: "2026-01-01"})
+    with pytest.raises(TypeError, match=f"{field_name} must be a datetime"):
+        AssetLifecycle(**{field_name: value})
 
 
 def test_lifecycle_rejects_reversed_timestamps():
